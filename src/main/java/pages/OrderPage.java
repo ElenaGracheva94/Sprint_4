@@ -105,12 +105,8 @@ public class OrderPage {
         dateElement.sendKeys(Keys.CONTROL + "a");
         dateElement.sendKeys(Keys.DELETE);
 
-        // Пауза после очистки
-        try {
-            Thread.sleep(300);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
+        // Ждем очистки поля
+        wait.until(ExpectedConditions.attributeToBe(dateField, "value", ""));
 
         // Ввод даты и подтверждение
         dateElement.sendKeys(date);
@@ -119,12 +115,8 @@ public class OrderPage {
         // Клик вне поля для применения даты
         driver.findElement(By.tagName("body")).click();
 
-        // Пауза для стабилизации
-        try {
-            Thread.sleep(500);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
+        // Ждем применения даты
+        wait.until(ExpectedConditions.attributeToBe(dateField, "value", date));
     }
 
     private void selectColor(String color) {

@@ -14,11 +14,17 @@ public class MainPage {
     private final WebDriver driver;
     private final WebDriverWait wait;
 
+    // URL
+    private static final String URL = "https://qa-scooter.praktikum-services.ru/";
+
     // Главное окно - кнопка принятия куки
     private final By cookieButton = By.id("rcc-confirm-button");
 
     // Верхняя кнопка заказа
     private final By topOrderButton = By.xpath(".//button[text()='Заказать' and contains(@class, 'Button_Button__ra12g')]");
+
+    // Нижняя кнопка заказа
+    private final By bottomOrderButton = By.xpath("//div[contains(@class, 'Home_FinishButton')]//button[text()='Заказать']");
 
     // Блок вопросов - шаблоны локаторов
     private final String questionLocator = "accordion__heading-%d";
@@ -30,16 +36,14 @@ public class MainPage {
     }
 
     public void open() {
-        driver.get("https://qa-scooter.praktikum-services.ru/");
+        driver.get(URL);
         wait.until(ExpectedConditions.urlContains("qa-scooter"));
     }
 
     public void acceptCookies() {
-        try {
-            WebElement cookieBtn = wait.until(ExpectedConditions.elementToBeClickable(cookieButton));
-            cookieBtn.click();
-        } catch (Exception e) {
-            // Если кнопки куки нет, просто продолжаем
+        List<WebElement> cookieButtons = driver.findElements(cookieButton);
+        if (!cookieButtons.isEmpty() && cookieButtons.get(0).isDisplayed()) {
+            cookieButtons.get(0).click();
         }
     }
 
@@ -52,84 +56,26 @@ public class MainPage {
         // Скроллим вниз страницы
         ((JavascriptExecutor)driver).executeScript("window.scrollTo(0, document.body.scrollHeight)");
 
-        // Ждем после скролла
-        try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-
-        // Находим нижнюю кнопку заказа
-        WebElement bottomBtn = findBottomOrderButton();
-
-        if (bottomBtn == null) {
-            throw new RuntimeException("Нижняя кнопка заказа не найдена");
-        }
+        // Ждем появления нижней кнопки после скролла
+        WebElement bottomBtn = wait.until(ExpectedConditions.elementToBeClickable(bottomOrderButton));
 
         // Дополнительный скролл к кнопке
         ((JavascriptExecutor)driver).executeScript(
                 "arguments[0].scrollIntoView({block: 'center', behavior: 'smooth'});", bottomBtn);
 
-        // Ждем после скролла
-        try {
-            Thread.sleep(500);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
+        // Ждем, пока кнопка станет полностью кликабельной
+        wait.until(ExpectedConditions.elementToBeClickable(bottomBtn));
 
         // Клик через JavaScript
         ((JavascriptExecutor)driver).executeScript("arguments[0].click();", bottomBtn);
-    }
-
-    private WebElement findBottomOrderButton() {
-        // Список возможных локаторов для нижней кнопки заказа
-        By[] possibleLocators = {
-                // Основной локатор для нижней кнопки
-                By.xpath("//div[contains(@class, 'Home_FinishButton')]//button[text()='Заказать']"),
-                // Альтернативный локатор через другой контейнер
-                By.xpath("//div[contains(@class, 'Home_ThirdPart')]//button[text()='Заказать']"),
-                // Локатор для второй кнопки на странице
-                By.xpath("(//button[text()='Заказать'])[2]"),
-                // Резервный локатор - любая кнопка "Заказать"
-                By.xpath("//button[text()='Заказать']")
-        };
-
-        // Пробуем каждый локатор
-        for (By locator : possibleLocators) {
-            try {
-                WebElement element = wait.until(ExpectedConditions.elementToBeClickable(locator));
-                return element;
-            } catch (Exception e) {
-                continue;
-            }
-        }
-
-        // Резервный поиск среди всех кнопок
-        try {
-            List<WebElement> allOrderButtons = driver.findElements(By.xpath("//button[text()='Заказать']"));
-            if (allOrderButtons.size() >= 2) {
-                return allOrderButtons.get(1); // Вторая кнопка - нижняя
-            } else if (allOrderButtons.size() == 1) {
-                return allOrderButtons.get(0); // Если только одна кнопка
-            }
-        } catch (Exception e) {
-            // Продолжаем выполнение
-        }
-
-        return null;
     }
 
     private void scrollAndClick(WebElement element) {
         ((JavascriptExecutor)driver).executeScript(
                 "arguments[0].scrollIntoView({block: 'center', behavior: 'smooth'});", element);
 
-        try {
-            Thread.sleep(300);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-
-        element.click();
+        // Ждем, пока элемент станет кликабельным после скролла
+        wait.until(ExpectedConditions.elementToBeClickable(element)).click();
     }
 
     public void clickQuestion(int questionIndex) {

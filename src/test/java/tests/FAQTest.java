@@ -1,70 +1,57 @@
 package tests;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
-import io.github.bonigarcia.wdm.WebDriverManager;
+import org.junit.runner.RunWith;
+import org.junit.runners.Parameterized;
 import pages.MainPage;
 import static org.junit.Assert.assertTrue;
+import java.util.Arrays;
+import java.util.Collection;
 
-public class FAQTest {
+@RunWith(Parameterized.class)
+public class FAQTest extends BaseTest {
 
-    private WebDriver driver;
     private MainPage mainPage;
+
+    private final int questionIndex;
+    private final String expectedAnswer;
+
+    public FAQTest(int questionIndex, String expectedAnswer) {
+        this.questionIndex = questionIndex;
+        this.expectedAnswer = expectedAnswer;
+    }
+
+    @Parameterized.Parameters
+    public static Collection<Object[]> data() {
+        return Arrays.asList(new Object[][] {
+                {0, "Сутки — 400 рублей. Оплата курьеру — наличными или картой."},
+                {1, "Пока что у нас так: один заказ — один самокат."},
+                {2, "Допустим, вы оформляете заказ на 8 мая."},
+                {3, "Только начиная с завтрашнего дня."},
+                {4, "Пока что нет! Но если что-то срочное — всегда можно позвонить в поддержку по красивому номеру 1010."},
+                {5, "Самокат приезжает к вам с полной зарядкой."},
+                {6, "Да, пока самокат не привезли."},
+                {7, "Да, обязательно. Всем самокатов!"}
+        });
+    }
 
     @Before
     public void setUp() {
-        WebDriverManager.chromedriver().setup();
-
-        ChromeOptions options = new ChromeOptions();
-        options.addArguments("--no-sandbox");
-        options.addArguments("--disable-dev-shm-usage");
-        options.addArguments("--window-size=1920,1080");
-
-        driver = new ChromeDriver(options);
+        super.setUp();
         mainPage = new MainPage(driver);
         mainPage.open();
         mainPage.acceptCookies();
-
-        // Пауза для полной загрузки страницы
-        try {
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
     }
 
     @Test
-    public void testFAQAccordionFunctionality() {
-        // Ожидаемые ответы на вопросы
-        String[] expectedAnswers = {
-                "Сутки — 400 рублей. Оплата курьеру — наличными или картой.",
-                "Пока что у нас так: один заказ — один самокат.",
-                "Допустим, вы оформляете заказ на 8 мая.",
-                "Только начиная с завтрашнего дня.",
-                "Пока что нет! Но если что-то срочное — всегда можно позвонить в поддержку по красивому номеру 1010.",
-                "Самокат приезжает к вам с полной зарядкой.",
-                "Да, пока самокат не привезли.",
-                "Да, обязательно. Всем самокатов!"
-        };
+    public void testFAQQuestion() {
+        mainPage.clickQuestion(questionIndex);
+        assertTrue("Ответ для вопроса " + (questionIndex + 1) + " не отображается после клика",
+                mainPage.isAnswerDisplayed(questionIndex));
 
-        // Проверка всех вопросов
-        for (int i = 0; i < 8; i++) {
-            mainPage.clickQuestion(i);
-            assertTrue("Ответ для вопроса " + (i + 1) + " не отображается после клика",
-                    mainPage.isAnswerDisplayed(i));
-
-            String actualAnswer = mainPage.getAnswerText(i);
-            assertTrue("Ответ для вопроса " + (i + 1) + " не содержит ожидаемый текст",
-                    actualAnswer.contains(expectedAnswers[i]));
-        }
-    }
-
-    @After
-    public void tearDown() {
-        driver.quit();
+        String actualAnswer = mainPage.getAnswerText(questionIndex);
+        assertTrue("Ответ для вопроса " + (questionIndex + 1) + " не содержит ожидаемый текст",
+                actualAnswer.contains(expectedAnswer));
     }
 }
