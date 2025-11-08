@@ -1,10 +1,8 @@
 package tests;
 
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
-import pages.MainPage;
 import pages.OrderPage;
 import java.util.Arrays;
 import java.util.Collection;
@@ -13,7 +11,6 @@ import static org.junit.Assert.assertTrue;
 @RunWith(Parameterized.class)
 public class OrderTest extends BaseTest {
 
-    private MainPage mainPage;
     private OrderPage orderPage;
 
     // Параметры для теста - два набора данных
@@ -56,18 +53,10 @@ public class OrderTest extends BaseTest {
         });
     }
 
-    @Before
-    public void setUp() {
-        super.setUp();
-        mainPage = new MainPage(driver);
-        orderPage = new OrderPage(driver);
-
-        mainPage.open();
-        mainPage.acceptCookies();
-    }
-
     @Test
     public void testOrderScooter() {
+        orderPage = new OrderPage(driver);
+
         // Выбор точки входа - проверяем обе кнопки заказа
         if (useTopButton) {
             mainPage.clickTopOrderButton();

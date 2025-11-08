@@ -1,18 +1,14 @@
 package tests;
 
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
-import pages.MainPage;
 import static org.junit.Assert.assertTrue;
 import java.util.Arrays;
 import java.util.Collection;
 
 @RunWith(Parameterized.class)
 public class FAQTest extends BaseTest {
-
-    private MainPage mainPage;
 
     private final int questionIndex;
     private final String expectedAnswer;
@@ -36,22 +32,11 @@ public class FAQTest extends BaseTest {
         });
     }
 
-    @Before
-    public void setUp() {
-        super.setUp();
-        mainPage = new MainPage(driver);
-        mainPage.open();
-        mainPage.acceptCookies();
-    }
-
     @Test
     public void testFAQQuestion() {
         mainPage.clickQuestion(questionIndex);
-        assertTrue("Ответ для вопроса " + (questionIndex + 1) + " не отображается после клика",
-                mainPage.isAnswerDisplayed(questionIndex));
-
         String actualAnswer = mainPage.getAnswerText(questionIndex);
-        assertTrue("Ответ для вопроса " + (questionIndex + 1) + " не содержит ожидаемый текст",
+        assertTrue("Ответ для вопроса " + (questionIndex + 1) + " не содержит ожидаемый текст. Актуальный текст: " + actualAnswer,
                 actualAnswer.contains(expectedAnswer));
     }
 }

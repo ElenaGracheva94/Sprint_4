@@ -32,7 +32,7 @@ public class OrderPage {
     // Модальное окно подтверждения заказа
     private final By confirmationModal = By.xpath(".//div[contains(@class, 'Order_Modal')]");
     private final By yesButton = By.xpath(".//button[text()='Да']");
-    private final By successMessage = By.xpath(".//div[contains(@class, 'Order_ModalHeader')]");
+    private final By successMessage = By.xpath(".//div[contains(@class, 'Order_ModalHeader') and contains(text(), 'Заказ оформлен')]");
 
     // Станции метро - шаблон локатора
     private final String metroStationOption = "//li[contains(@class, 'select-search__row')]//button[contains(., '%s')]";
@@ -65,7 +65,7 @@ public class OrderPage {
         ((JavascriptExecutor)driver).executeScript("arguments[0].scrollIntoView();", metroElement);
         metroElement.click();
 
-        // Переход к следующей странице
+        // Переход к следующей страницы
         WebElement nextBtn = wait.until(ExpectedConditions.elementToBeClickable(nextButton));
         ((JavascriptExecutor)driver).executeScript("arguments[0].scrollIntoView();", nextBtn);
         nextBtn.click();
@@ -141,7 +141,7 @@ public class OrderPage {
     public boolean isOrderSuccess() {
         try {
             WebElement successElement = wait.until(ExpectedConditions.visibilityOfElementLocated(successMessage));
-            return successElement.getText().toLowerCase().contains("заказ оформлен");
+            return successElement.isDisplayed();
         } catch (Exception e) {
             return false;
         }

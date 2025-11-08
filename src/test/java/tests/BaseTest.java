@@ -6,10 +6,12 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import io.github.bonigarcia.wdm.WebDriverManager;
+import pages.MainPage;
 
 public class BaseTest {
 
     protected WebDriver driver;
+    protected MainPage mainPage;
 
     @Before
     public void setUp() {
@@ -19,6 +21,9 @@ public class BaseTest {
         options.addArguments("--no-sandbox", "--disable-dev-shm-usage", "--window-size=1920,1080");
 
         driver = new ChromeDriver(options);
+        mainPage = new MainPage(driver);
+        mainPage.open();
+        mainPage.acceptCookies();
     }
 
     @After
